@@ -13,6 +13,31 @@ This patch adds proper HP Deskjet 2510 support to HPLIP's scanner GUI and config
 - **Device:** HP Deskjet 2510 series
 - **Connection:** USB
 
+## Requirements
+
+- Linux system with HPLIP installed.
+- HPLIP `3.26.4` or a compatible version using the same `scandialog.py` structure.
+- SANE installed and able to detect the scanner.
+- Python 3.14 or a compatible Python version supported by the installed HPLIP package.
+- `patch` utility.
+- Fish shell.
+- USB connection to the HP Deskjet 2510 series device.
+
+The patch modifies HPLIP's system-wide `scandialog.py` file and therefore requires `sudo` privileges when applying the fix.
+
+## Compatibility
+
+This fix was developed and tested specifically for:
+
+- HP Deskjet 2510 series
+- CachyOS
+- HPLIP 3.26.4
+- SANE 1.4.0
+- Python 3.14
+- USB connection
+
+Other HP Deskjet models may require different device mappings or scanner configuration and are not guaranteed to work with this patch.
+
 ## Problem
 
 SANE correctly detected the scanner:
