@@ -1,118 +1,173 @@
 # HPLIP HP Deskjet 2510 Fix
 
-HPLIP `hp-uiscan` uygulamasında HP Deskjet 2510 series
-tarayıcısının "Device not connected" olarak görünmesi sorununu düzeltir.
+A fix for HPLIP's `hp-uiscan` GUI not recognizing the HP Deskjet 2510 series scanner and displaying **"Device not connected"**.
 
-## Test Edilen Sistem
+This patch adds proper HP Deskjet 2510 support to HPLIP's scanner GUI and configures the device as a **Flatbed** scanner.
 
-- OS: CachyOS
-- HPLIP: 3.26.4
-- SANE: 1.4.0
-- Python: 3.14
-- Cihaz: HP Deskjet 2510 series
-- Bağlantı: USB
+## Tested System
 
-## Sorunun Özeti
+- **OS:** CachyOS
+- **HPLIP:** 3.26.4
+- **SANE:** 1.4.0
+- **Python:** 3.14
+- **Device:** HP Deskjet 2510 series
+- **Connection:** USB
 
-SANE cihazı doğru şekilde algılıyordu:
+## Problem
+
+SANE correctly detected the scanner:
 
     scanimage -L
 
-HPLIP USB probe da cihazı algılıyordu:
+HPLIP's USB probe also detected the device:
 
     hp-probe -b usb
 
-Komut satırından tarama da başarılıydı:
+Scanning from the command line also worked successfully:
 
     hp-scan
 
-Ancak:
+However:
 
     hp-uiscan
 
-GUI içerisinde cihazı desteklenen cihazlar arasında görmediği için
-"Device not connected" mesajı gösteriyordu.
+did not recognize the device in the GUI and displayed:
 
-## Çözüm
+> **Device not connected**
 
-`scandialog.py` içerisine HP Deskjet 2510 için:
+The problem was therefore specific to HPLIP's scanner GUI device recognition rather than the scanner, SANE, USB connection, or HPLIP command-line scanning functionality.
 
-- `Deskjet_2510_series` cihaz keşfi
-- `Deskjet_2510_series -> 2510` cihaz eşlemesi
-- Flatbed desteği
-- Flatbed'in varsayılan kaynak olarak seçilmesi
-- Multi-pick özelliğinin devre dışı bırakılması
+## Solution
 
-eklendi.
+The following changes were added to `scandialog.py` for the HP Deskjet 2510:
 
-## Patch
+- Added `Deskjet_2510_series` to HPLIP's device discovery patterns.
+- Added `Deskjet_2510_series -> 2510` device mapping.
+- Added Flatbed scanner support.
+- Set Flatbed as the default scanning source.
+- Disabled the Multi-pick feature for the Deskjet 2510.
 
-Ana patch dosyası:
+## Quick Start
 
-    deskjet-2510-hplip.patch
+Clone the repository:
 
-Patch, orijinal HPLIP `scandialog.py` dosyası ile çalışan
-2510 destekli sürüm arasındaki farktan oluşturulmuştur.
+    git clone https://github.com/dr20mouse/hplip-2510-patch.git
 
-Patch'in uygulanabilirliği test edilmiştir:
+Enter the directory:
 
-    patch --dry-run
+    cd hplip-2510-patch
 
-Gerçek uygulama da test edilmiş ve Python syntax kontrolü başarılı olmuştur.
-
-## Patch'i Uygulama
-
-Öncelikle HPLIP güncellemesinden sonra `hp-uiscan` tekrar
-"Device not connected" gösterirse:
+Apply the fix:
 
     ./apply-2510-patch.fish
 
-Script:
+Then launch HP Scan:
 
-1. Hedef dosyanın mevcut olduğunu kontrol eder.
-2. Patch'in dry-run kontrolünü yapar.
-3. Mevcut `scandialog.py` dosyasını tarihli olarak yedekler.
-4. Patch'i uygular.
-5. Python syntax kontrolü yapar.
-6. Deskjet 2510 desteğini doğrular.
+    hp-uiscan
 
-Patch yeni HPLIP sürümüne uyumlu değilse dosyayı değiştirmez.
+The HP Deskjet 2510 should now be detected and **Flatbed** should be selected as the scanning source.
 
-## Geri Alma
+## Patch
 
-Patch uygulandıktan sonra geri dönmek gerekirse:
+The main patch file is:
+
+    deskjet-2510-hplip.patch
+
+The patch was created from the difference between the original HPLIP `scandialog.py` and the working version with HP Deskjet 2510 support.
+
+The patch has been tested with:
+
+    patch --dry-run
+
+The patch was also applied successfully to the original `scandialog.py`, followed by Python syntax validation.
+
+## Applying the Patch
+
+If an HPLIP update causes `hp-uiscan` to display:
+
+> **Device not connected**
+
+again, run:
+
+    ./apply-2510-patch.fish
+
+The script performs the following checks automatically:
+
+1. Checks that the target `scandialog.py` file exists.
+2. Performs a `dry-run` to verify that the patch can be safely applied.
+3. Creates a timestamped backup of the current `scandialog.py`.
+4. Applies the patch.
+5. Runs a Python syntax check.
+6. Verifies that HP Deskjet 2510 support was added.
+
+If the patch is not compatible with the installed HPLIP version, the script stops **without modifying the file**.
+
+## Restoring the Previous Version
+
+If you need to undo the patch:
 
     ./restore-2510.fish
 
-Restore scripti en son oluşturulan 2510 yedeğini kullanır.
+The restore script uses the most recent backup created by the patch installation script.
 
-Restore işleminden önce mevcut dosyayı da ayrıca yedekler.
+Before restoring the backup, the current `scandialog.py` is also backed up.
 
-## Manuel Patch
+## Manual Patch
 
-Gerekirse:
+If required, the patch can also be applied manually:
 
     sudo patch /usr/share/hplip/ui5/scandialog.py \
         deskjet-2510-hplip.patch
 
-## Syntax Kontrolü
+After applying the patch, verify the Python syntax:
 
     sudo python -m py_compile \
         /usr/share/hplip/ui5/scandialog.py
 
-## Test
+## Testing
+
+Launch HP Scan:
 
     hp-uiscan
 
-HP Deskjet 2510 cihazı görünmeli ve Source bölümünde
-Flatbed seçili olmalıdır.
+The HP Deskjet 2510 should be detected and **Flatbed** should be selected under **Source**.
 
-## Önemli
+A successful installation should allow scanning directly from the HP Scan GUI.
 
-HPLIP güncellendiğinde paket yöneticisi `scandialog.py`
-dosyasının üzerine yazabilir.
+## Important
 
-Patch yeni HPLIP sürümüne uygulanamıyorsa zorla uygulanmamalıdır.
+HPLIP updates may replace:
 
-Önce yeni `scandialog.py` incelenmeli ve gerekirse patch
-güncellenmelidir.
+    /usr/share/hplip/ui5/scandialog.py
+
+with a new version.
+
+If the patch does not apply cleanly to a newer HPLIP version, **do not force the patch**.
+
+The new `scandialog.py` should be inspected first and the patch should be updated if necessary.
+
+The `apply-2510-patch.fish` script performs a `dry-run` before modifying the file and is designed to stop safely if the patch is incompatible with the installed HPLIP version.
+
+## Repository
+
+https://github.com/dr20mouse/hplip-2510-patch
+
+## Release
+
+Current release: **v1.0.0**
+
+The `v1.0.0` release contains the first tested and working HP Deskjet 2510 HPLIP fix.
+
+## Files
+
+    hplip-2510-patch/
+    ├── README.md
+    ├── apply-2510-patch.fish
+    ├── deskjet-2510-hplip.patch
+    └── restore-2510.fish
+
+## License
+
+This project provides a patch and helper scripts for modifying the HPLIP scanner GUI configuration.
+
+HPLIP itself is developed and distributed by HP.
