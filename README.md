@@ -159,6 +159,17 @@ The HP Deskjet 2510 should be detected and **Flatbed** should be selected under 
 
 A successful installation should allow scanning directly from the HP Scan GUI.
 
+## Troubleshooting
+
+If the scanner appears in `lsusb` and `scanimage -L` but a scan fails at `sane_start` with an I/O error (SANE code 9), fully power-cycle the Deskjet 2510:
+
+1. Turn the all-in-one off.
+2. Disconnect its power cable for at least 30 seconds.
+3. Reconnect power and turn it on.
+4. Wait until it is ready, then retry a low-resolution flatbed scan.
+
+On one CachyOS installation checked on 2026-12-17 with HPLIP 3.26.4 and SANE 1.4.0, the scanner was discoverable but a scan failed before the power cycle. Afterward, a 75 dpi flatbed `scanimage` scan completed successfully. The scan data was discarded after verification.
+
 ## Important
 
 HPLIP updates may replace:
